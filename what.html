@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Comic Sans MS', cursive;
+  background: linear-gradient(to bottom, #ff9a9e, #fad0c4, #fbc2eb);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Heart clouds */
+.heartCloud {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: red;
+  transform: rotate(-45deg);
+  opacity: 0.6;
+  animation: moveClouds linear infinite;
+}
+
+.heartCloud::before,
+.heartCloud::after {
+  content: "";
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: red;
+  border-radius: 50%;
+}
+
+.heartCloud::before { top: -40px; left: 0; }
+.heartCloud::after { left: 40px; top: 0; }
+
+@keyframes moveClouds {
+  from { left: -100px; }
+  to { left: 110%; }
+}
+
+h1 { font-size: 2.5em; color: #b3003b; text-align: center; z-index: 5; }
+
+button {
+  padding: 15px 32px;
+  font-size: 1.2em;
+  border-radius: 18px;
+  border: none;
+  cursor: pointer;
+  margin: 10px;
+}
+
+#yesBtn { background: #ff4d6d; color: white; }
+#noBtn { background: white; position: absolute; }
+
+#message {
+  margin-top: 25px;
+  font-size: 22px;
+  color: #8b0033;
+  font-weight: bold;
+  text-align: center;
+  max-width: 80%;
+  z-index: 5;
+}
+
+/* Falling emojis */
+.fall {
+  position: absolute;
+  top: -40px;
+  font-size: 26px;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh); opacity: 0; }
+}
+
+/* Rain */
+.rain {
+  position: absolute;
+  width: 2px;
+  height: 15px;
+  background: rgba(255,255,255,0.6);
+  animation: rainFall linear infinite;
+}
+
+@keyframes rainFall { to { transform: translateY(110vh); } }
+
+/* Big heart pulse */
+#bigHeart {
+  font-size: 90px;
+  animation: pulse 1.5s infinite;
+  display: none;
+  z-index: 4;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* Kiss animation */
+.kiss {
+  position: absolute;
+  font-size: 30px;
+  animation: kissFly 2s linear forwards;
+}
+
+@keyframes kissFly { to { transform: translate(-50px, -300px); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<!-- Heart clouds -->
+<div class="heartCloud" style="top:10%; animation-duration:70s;"></div>
+<div class="heartCloud" style="top:25%; animation-duration:90s;"></div>
+<div class="heartCloud" style="top:40%; animation-duration:80s;"></div>
+
+<h1 id="title">Will you be my Valentine?My pookie 💖</h1>
+
+<div id="buttons">
+  <button id="yesBtn">Yes 💘</button>
+  <button id="noBtn">No 😢</button>
+</div>
+
+<div id="bigHeart">❤️</div>
+<p id="message"></p>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const title = document.getElementById("title");
+const message = document.getElementById("message");
+const bigHeart = document.getElementById("bigHeart");
+
+let noIndex = 0;
+let yesStep = 0; // Tracks which step of Yes we're on
+
+const noMessages = [
+  "Really? 🤨",
+  "Be real 😏",
+  "I know you wanna date me 💖",
+  "Manjo na 🥺",
+  "Kitna gussa karogi 😭"
+];
+
+/* Rain */
+for (let i=0; i<120; i++){
+  const drop = document.createElement('div');
+  drop.className = 'rain';
+  drop.style.left = Math.random()*100+'vw';
+  drop.style.animationDuration = 0.5 + Math.random()*1.5 + 's';
+  document.body.appendChild(drop);
+}
+
+/* Floating hearts/kisses/roses */
+const emojis = ["💖","🌹","💋","😘"];
+setInterval(() => {
+  const e = document.createElement('div');
+  e.className = 'fall';
+  e.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  e.style.left = Math.random()*100+'vw';
+  e.style.animationDuration = (3 + Math.random()*3)+'s';
+  document.body.appendChild(e);
+  setTimeout(()=> e.remove(),6000);
+}, 300);
+
+/* Move NO button + teasing text */
+function moveNo() {
+  noBtn.style.position = "absolute";
+  noBtn.style.left = Math.random() * 70 + '%';
+  noBtn.style.top = Math.random() * 70 + '%';
+  message.textContent = noMessages[noIndex];
+  noIndex = (noIndex + 1) % noMessages.length;
+}
+noBtn.addEventListener('mouseenter', moveNo);
+
+/* Kiss animation */
+function sendKisses() {
+  for(let i=0;i<6;i++){
+    const k = document.createElement('div');
+    k.className = 'kiss';
+    k.textContent = '💋';
+    k.style.left = '50%';
+    k.style.top = '60%';
+    document.body.appendChild(k);
+    setTimeout(()=>k.remove(),2000);
+  }
+}
+
+/* YES button logic with buttons hiding for 10s */
+yesBtn.addEventListener('click', () => {
+  if(yesStep === 0){
+    yesStep = 1;
+    // First click: show immediate message
+    title.textContent = "Yay! 💘";
+    message.textContent = "Thathiyo you will accept me hehe. Thank you so much and meet you soon.You just made my heart smile 🥹❤️POOKIE";
+    bigHeart.style.display = "block";
+    sendKisses();
+
+    // Hide buttons temporarily for 10 seconds
+    yesBtn.style.display = 'none';
+    noBtn.style.display = 'none';
+
+    // After 10 seconds, show second question and Yes button again
+    setTimeout(() => {
+      title.textContent = "Do you know what makes me happiest? 💕";
+      message.textContent = "";
+      yesBtn.style.display = 'inline-block';
+      noBtn.style.display = 'inline-block';
+      yesStep = 2; // ready for final Yes
+    }, 10000);
+
+  } else if(yesStep === 2){
+    // Final step
+    title.textContent = "You make me happy ❤️";
+    message.textContent = "The way you talk to me, your presence, your voice, your face, and your calls make me happy a lot 🌹💖";
+    yesBtn.style.display = 'none';
+    noBtn.style.display = 'none';
+    sendKisses();
+  }
+});
+</script>
+</body>
+</html>
